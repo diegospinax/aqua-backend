@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    username: postgres
+    password: 1115
+    url: jdbc:postgresql://localhost:5433/person_db
+logging:
+  level:
+    org.springframework.jdbc: "DEBUG"
+server:
+  port: 8810
