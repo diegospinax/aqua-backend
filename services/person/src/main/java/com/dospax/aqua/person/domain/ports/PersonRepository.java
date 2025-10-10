@@ -1,7 +1,7 @@
 package com.dospax.aqua.person.domain.ports;
 
 import com.dospax.aqua.person.domain.model.Person;
-import com.dospax.aqua.person.domain.valueobject.PageableRequest;
+import com.dospax.aqua.person.domain.valueobject.PageValueObject;
 import com.dospax.aqua.person.domain.valueobject.PersonArea;
 import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
@@ -16,9 +16,9 @@ public interface PersonRepository {
 
     Optional<Person> findByTelephone(PersonTelephone telephone);
 
-    Page<Person> findAll(PageableRequest pageableRequest);
+    Page<Person> findAll(PageValueObject pageValueObject);
 
-    Page<Person> findByArea(PageableRequest pageableRequest, PersonArea area);
+    Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area);
 
     void update(Person person);
 

@@ -1,5 +1,5 @@
 create table persons (
-    id UUID primary key,
+    id UUID primary key not null unique,
     name VARCHAR(100) not null,
     lastname VARCHAR(100) not null,
     telephone VARCHAR(10) not null unique check ( telephone ~ '^\d{10}$' ),

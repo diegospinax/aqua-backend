@@ -28,12 +28,12 @@ public interface PersonOutboundMapper {
     @Mapping(target = "area", source = "person.area.value")
     PersonEntity domainToEntity(Person person);
 
-    @Mapping(target = "id", expression = "java(new PersonId(entity.getId()))")
+    @Mapping(target = "id", expression = "java(new PersonId(entity.getId().toString()))")
     @Mapping(target = "name", expression = "java(new PersonName(entity.getName()))")
-    @Mapping(target = "lastname", expression = "java(new PersonLastname(entity.getLastname())")
+    @Mapping(target = "lastname", expression = "java(new PersonLastname(entity.getLastname()))")
     @Mapping(target = "telephone", expression = "java(new PersonTelephone(entity.getTelephone()))")
     @Mapping(target = "color", expression = "java(new PersonColor(entity.getColor()))")
-    @Mapping(target = "area", expression = "java(new PersonArea(entity.getArea())")
+    @Mapping(target = "area", expression = "java(new PersonArea(entity.getArea().name()))")
     Person entityToDomain(PersonEntity entity);
 
 }

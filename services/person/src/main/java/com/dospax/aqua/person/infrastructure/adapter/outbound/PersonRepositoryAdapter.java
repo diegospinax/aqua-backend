@@ -3,7 +3,7 @@ package com.dospax.aqua.person.infrastructure.adapter.outbound;
 import com.dospax.aqua.person.domain.model.Page;
 import com.dospax.aqua.person.domain.model.Person;
 import com.dospax.aqua.person.domain.ports.PersonRepository;
-import com.dospax.aqua.person.domain.valueobject.PageableRequest;
+import com.dospax.aqua.person.domain.valueobject.PageValueObject;
 import com.dospax.aqua.person.domain.valueobject.PersonArea;
 import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
@@ -44,21 +44,21 @@ public class PersonRepositoryAdapter implements PersonRepository {
     }
 
     @Override
-    public Page<Person> findAll(PageableRequest pageableRequest) {
-        Pageable pageable = generatePageable(pageableRequest);
+    public Page<Person> findAll(PageValueObject pageValueObject) {
+        Pageable pageable = generatePageable(pageValueObject);
 
         Slice<PersonEntity> slice = repository.findAllSlice(pageable);
 
-        return GeneratePage.fromSlice(slice, pageableRequest.page, mapper::entityToDomain);
+        return GeneratePage.fromSlice(slice, pageValueObject.page, mapper::entityToDomain);
     }
 
     @Override
-    public Page<Person> findByArea(PageableRequest pageableRequest, PersonArea area) {
-        Pageable pageable = generatePageable(pageableRequest);
+    public Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area) {
+        Pageable pageable = generatePageable(pageValueObject);
 
         Slice<PersonEntity> slice = repository.findByAreaSlice(area.getValue(), pageable);
 
-        return GeneratePage.fromSlice(slice, pageableRequest.page, mapper::entityToDomain);
+        return GeneratePage.fromSlice(slice, pageValueObject.page, mapper::entityToDomain);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class PersonRepositoryAdapter implements PersonRepository {
         repository.deleteById(personId.getValue());
     }
 
-    private Pageable generatePageable(PageableRequest pageableRequest) {
-        return PageRequest.of((pageableRequest.page - 1), pageableRequest.size);
+    private Pageable generatePageable(PageValueObject pageValueObject) {
+        return PageRequest.of((pageValueObject.page - 1), pageValueObject.size);
     }
 }

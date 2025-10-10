@@ -1,8 +1,19 @@
 spring:
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
   datasource:
     username: postgres
     password: 1115
     url: jdbc:postgresql://localhost:5433/person_db
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: true
+    show-sql: true
 logging:
   level:
     org.springframework.jdbc: "DEBUG"

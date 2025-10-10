@@ -9,7 +9,7 @@ import com.dospax.aqua.person.application.util.UpdateHelper;
 import com.dospax.aqua.person.domain.model.Page;
 import com.dospax.aqua.person.domain.model.Person;
 import com.dospax.aqua.person.domain.ports.PersonRepository;
-import com.dospax.aqua.person.domain.valueobject.PageableRequest;
+import com.dospax.aqua.person.domain.valueobject.PageValueObject;
 import com.dospax.aqua.person.domain.valueobject.PersonArea;
 import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
@@ -34,17 +34,20 @@ public class PersonService implements CreateUseCase, FindUseCase, UpdateUseCase,
     }
 
     @Override
-    public Page<Person> findAll(PageableRequest pageableRequest) {
-        return personRepository.findAll(pageableRequest);
+    public Page<Person> findAll(PageValueObject pageValueObject) {
+        return personRepository.findAll(pageValueObject);
     }
 
     @Override
-    public Page<Person> findByArea(PageableRequest pageableRequest, PersonArea area) {
-        return personRepository.findByArea(pageableRequest, area);
+    public Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area) {
+        return personRepository.findByArea(pageValueObject, area);
     }
 
     @Override
     public void update(Person fieldsToUpdate) {
+        if (fieldsToUpdate.id() == null)
+            throw new BusinessException("Person ID must be provided for update.");
+
         Person existingPerson = findExistingPersonById(fieldsToUpdate.id());
 
         if (fieldsToUpdate.telephone() != null)
