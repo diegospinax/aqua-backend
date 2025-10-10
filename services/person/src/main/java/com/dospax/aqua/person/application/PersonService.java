@@ -6,20 +6,19 @@ import com.dospax.aqua.person.application.usecase.DeleteUseCase;
 import com.dospax.aqua.person.application.usecase.FindUseCase;
 import com.dospax.aqua.person.application.usecase.UpdateUseCase;
 import com.dospax.aqua.person.application.util.UpdateHelper;
+import com.dospax.aqua.person.domain.model.Page;
 import com.dospax.aqua.person.domain.model.Person;
 import com.dospax.aqua.person.domain.ports.PersonRepository;
-import com.dospax.aqua.person.domain.valueobject.PageRequest;
+import com.dospax.aqua.person.domain.valueobject.PageableRequest;
 import com.dospax.aqua.person.domain.valueobject.PersonArea;
 import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
 
-import java.util.List;
-
-public class PersonUseCase implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
+public class PersonService implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
 
     private final PersonRepository personRepository;
 
-    public PersonUseCase(PersonRepository personRepository) {
+    public PersonService(PersonRepository personRepository) {
         this.personRepository = personRepository;
     }
 
@@ -35,13 +34,13 @@ public class PersonUseCase implements CreateUseCase, FindUseCase, UpdateUseCase,
     }
 
     @Override
-    public List<Person> findAll(PageRequest pageRequest) {
-        return personRepository.findAll(pageRequest);
+    public Page<Person> findAll(PageableRequest pageableRequest) {
+        return personRepository.findAll(pageableRequest);
     }
 
     @Override
-    public List<Person> findByArea(PageRequest pageRequest, PersonArea area) {
-        return personRepository.findByArea(pageRequest, area);
+    public Page<Person> findByArea(PageableRequest pageableRequest, PersonArea area) {
+        return personRepository.findByArea(pageableRequest, area);
     }
 
     @Override

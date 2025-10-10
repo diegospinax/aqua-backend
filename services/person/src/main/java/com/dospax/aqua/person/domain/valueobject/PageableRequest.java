@@ -1,10 +1,10 @@
 package com.dospax.aqua.person.domain.valueobject;
 
-public class PageRequest {
+public class PageableRequest {
     public final int size;
     public final int page;
 
-    public PageRequest(Integer size, Integer page) {
+    public PageableRequest(Integer size, Integer page) {
         validateSize(size);
         validatePage(page);
         this.size = size;
