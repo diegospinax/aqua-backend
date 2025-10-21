@@ -1,0 +1,79 @@
+services:
+  aqua-config:
+    container_name: aqua-config
+    image: aqua-config-server
+    ports:
+      - "8888:8888"
+    networks:
+      - aqua-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8888/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  aqua-discovery:
+    container_name: aqua-discovery
+    image: aqua-discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_CLOUD_CONFIG_URI
+    networks:
+      - aqua-network
+    depends_on:
+      aqua-config:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+
+  aqua-person-service:
+    container_name: aqua-person-service
+    image: aqua-person-service
+    ports:
+      - "8810:8810"
+    environment:
+      - SPRING_CLOUD_CONFIG_URI
+      - PERSON_DB
+      - PERSON_DB_USER
+      - PERSON_DB_PASSWORD
+      - PG_HOST
+      - PG_PORT
+    networks:
+      - aqua-network
+    depends_on:
+      aqua-config:
+        condition: service_healthy
+      aqua-discovery:
+        condition: service_healthy
+    restart: on-failure
+
+  postgres:
+    container_name: aqua-postgres
+    image: postgres:18-alpine3.22
+    environment:
+      - POSTGRES_PASSWORD
+      - POSTGRES_DATABASES
+      - PG_DATA=/var/lib/postgresql/18/docker
+    ports:
+      - "5433:5432"
+    networks:
+      - aqua-network
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./init-postgresql-db.sh:/docker-entrypoint-initdb.d/init-postgresql-db.sh
+
+networks:
+  aqua-network:
+    driver: bridge
+
+volumes:
+  postgres-data:

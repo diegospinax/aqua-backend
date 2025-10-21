@@ -6,20 +6,20 @@ import com.dospax.aqua.person.application.usecase.DeleteUseCase;
 import com.dospax.aqua.person.application.usecase.FindUseCase;
 import com.dospax.aqua.person.application.usecase.UpdateUseCase;
 import com.dospax.aqua.person.application.util.UpdateHelper;
+import com.dospax.aqua.person.domain.model.Page;
 import com.dospax.aqua.person.domain.model.Person;
 import com.dospax.aqua.person.domain.ports.PersonRepository;
-import com.dospax.aqua.person.domain.valueobject.PageRequest;
+import com.dospax.aqua.person.domain.valueobject.PageValueObject;
 import com.dospax.aqua.person.domain.valueobject.PersonArea;
 import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
 
-import java.util.List;
-
-public class PersonUseCase implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
+public class PersonService
+    implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
 
     private final PersonRepository personRepository;
 
-    public PersonUseCase(PersonRepository personRepository) {
+    public PersonService(PersonRepository personRepository) {
         this.personRepository = personRepository;
     }
 
@@ -35,23 +35,34 @@ public class PersonUseCase implements CreateUseCase, FindUseCase, UpdateUseCase,
     }
 
     @Override
-    public List<Person> findAll(PageRequest pageRequest) {
-        return personRepository.findAll(pageRequest);
+    public Page<Person> findAll(PageValueObject pageValueObject) {
+        return personRepository.findAll(pageValueObject);
     }
 
     @Override
-    public List<Person> findByArea(PageRequest pageRequest, PersonArea area) {
-        return personRepository.findByArea(pageRequest, area);
+    public Page<Person> findByArea(
+        PageValueObject pageValueObject,
+        PersonArea area
+    ) {
+        return personRepository.findByArea(pageValueObject, area);
     }
 
     @Override
     public void update(Person fieldsToUpdate) {
+        if (fieldsToUpdate.id() == null) throw new BusinessException(
+            "Person ID must be provided for update."
+        );
+
         Person existingPerson = findExistingPersonById(fieldsToUpdate.id());
 
-        if (fieldsToUpdate.telephone() != null)
-            validateTelephoneUniqueness(fieldsToUpdate.telephone());
+        if (fieldsToUpdate.telephone() != null) validateTelephoneUniqueness(
+            fieldsToUpdate.telephone()
+        );
 
-        Person updatedPerson = UpdateHelper.updatePersonFields(existingPerson, fieldsToUpdate);
+        Person updatedPerson = UpdateHelper.updatePersonFields(
+            existingPerson,
+            fieldsToUpdate
+        );
 
         personRepository.update(updatedPerson);
     }
@@ -63,12 +74,19 @@ public class PersonUseCase implements CreateUseCase, FindUseCase, UpdateUseCase,
     }
 
     private Person findExistingPersonById(PersonId personId) {
-        return personRepository.findById(personId)
-                .orElseThrow(() -> new BusinessException("Person not found by id: " + personId.getValue()));
+        return personRepository
+            .findById(personId)
+            .orElseThrow(() ->
+                new BusinessException(
+                    "Person not found by id: " + personId.getValue()
+                )
+            );
     }
 
     private void validateTelephoneUniqueness(PersonTelephone telephone) {
-        boolean existsByTelephone = personRepository.findByTelephone(telephone).isPresent();
+        boolean existsByTelephone = personRepository
+            .findByTelephone(telephone)
+            .isPresent();
         if (existsByTelephone) {
             throw new BusinessException("Telephone already in use.");
         }
