@@ -4,9 +4,9 @@ spring:
     serialization:
       write-dates-as-timestamps: false
   datasource:
-    username: postgres
-    password: 1115
-    url: jdbc:postgresql://localhost:5433/person_db
+    username: ${PERSON_DB_USER}
+    password: ${PERSON_DB_PASSWORD}
+    url: jdbc:postgresql://${PG_HOST}:${PG_PORT}/${PERSON_DB}
   jpa:
     properties:
       hibernate:

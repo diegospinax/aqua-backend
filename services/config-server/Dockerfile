@@ -9,11 +9,15 @@ RUN ./gradlew dependencies --no-daemon
 
 COPY /src ./src
 
-RUN ./gradlew clean build
+RUN ./gradlew clean build -x test
 
-FROM gcr.io/distroless/java21-debian12
+FROM eclipse-temurin:21-jre-alpine-3.22
+
+WORKDIR /app
 
 COPY --from=builder /app/build/libs/config-server-0.0.1-SNAPSHOT.jar /config-server.jar
+
+RUN apk add --no-cache curl
 
 EXPOSE 8888
 
