@@ -38,7 +38,7 @@ public class PersonController {
     @GetMapping
     public ResponseEntity<Page<PersonResponse>> getPersonsPaginated(@RequestParam(defaultValue = "1") int page,
                                                                        @RequestParam(defaultValue = "5") int size) {
-        Page<Person> domainPage = findUseCase.findAll(new PageValueObject(size, page));
+        Page<Person> domainPage = findUseCase.findAllActive(new PageValueObject(size, page));
 
         Page<PersonResponse> responsePage = GeneratePage.fromPage(domainPage, mapper::domainToResponse);
 

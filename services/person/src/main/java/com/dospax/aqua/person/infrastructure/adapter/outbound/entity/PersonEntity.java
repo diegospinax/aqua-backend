@@ -23,4 +23,5 @@ public class PersonEntity {
     private String color;
     @Enumerated(EnumType.STRING)
     private Area area;
+    private Boolean isActive;
 }

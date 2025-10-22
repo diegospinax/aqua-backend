@@ -26,6 +26,7 @@ public interface PersonOutboundMapper {
     @Mapping(target = "telephone", source = "person.telephone.value")
     @Mapping(target = "color", source = "person.color.value")
     @Mapping(target = "area", source = "person.area.value")
+    @Mapping(target = "isActive", source = "person.isActive.value")
     PersonEntity domainToEntity(Person person);
 
     @Mapping(target = "id", expression = "java(new PersonId(entity.getId().toString()))")
@@ -34,6 +35,7 @@ public interface PersonOutboundMapper {
     @Mapping(target = "telephone", expression = "java(new PersonTelephone(entity.getTelephone()))")
     @Mapping(target = "color", expression = "java(new PersonColor(entity.getColor()))")
     @Mapping(target = "area", expression = "java(new PersonArea(entity.getArea().name()))")
+    @Mapping(target = "isActive", expression = "java(new PersonIsActive(entity.getIsActive()))")
     Person entityToDomain(PersonEntity entity);
 
 }

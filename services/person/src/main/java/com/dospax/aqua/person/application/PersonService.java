@@ -15,7 +15,7 @@ import com.dospax.aqua.person.domain.valueobject.PersonId;
 import com.dospax.aqua.person.domain.valueobject.PersonTelephone;
 
 public class PersonService
-    implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
+        implements CreateUseCase, FindUseCase, UpdateUseCase, DeleteUseCase {
 
     private final PersonRepository personRepository;
 
@@ -35,14 +35,30 @@ public class PersonService
     }
 
     @Override
-    public Page<Person> findAll(PageValueObject pageValueObject) {
-        return personRepository.findAll(pageValueObject);
+    public Person findActiveById(PersonId personId) {
+        return personRepository
+                .findActiveById(personId)
+                .orElseThrow(() ->
+                        new BusinessException(
+                                "Person does not exists or is inactive: " + personId.getValue()
+                        )
+                );
+    }
+
+    @Override
+    public Page<Person> findAllActive(PageValueObject pageValueObject) {
+        return personRepository.findAllActive(pageValueObject);
+    }
+
+    @Override
+    public Page<Person> findAllInactive(PageValueObject pageValueObject) {
+        return personRepository.findAllInactive(pageValueObject);
     }
 
     @Override
     public Page<Person> findByArea(
-        PageValueObject pageValueObject,
-        PersonArea area
+            PageValueObject pageValueObject,
+            PersonArea area
     ) {
         return personRepository.findByArea(pageValueObject, area);
     }
@@ -50,18 +66,18 @@ public class PersonService
     @Override
     public void update(Person fieldsToUpdate) {
         if (fieldsToUpdate.id() == null) throw new BusinessException(
-            "Person ID must be provided for update."
+                "Person ID must be provided for update."
         );
 
         Person existingPerson = findExistingPersonById(fieldsToUpdate.id());
 
         if (fieldsToUpdate.telephone() != null) validateTelephoneUniqueness(
-            fieldsToUpdate.telephone()
+                fieldsToUpdate.telephone()
         );
 
         Person updatedPerson = UpdateHelper.updatePersonFields(
-            existingPerson,
-            fieldsToUpdate
+                existingPerson,
+                fieldsToUpdate
         );
 
         personRepository.update(updatedPerson);
@@ -75,18 +91,18 @@ public class PersonService
 
     private Person findExistingPersonById(PersonId personId) {
         return personRepository
-            .findById(personId)
-            .orElseThrow(() ->
-                new BusinessException(
-                    "Person not found by id: " + personId.getValue()
-                )
-            );
+                .findById(personId)
+                .orElseThrow(() ->
+                        new BusinessException(
+                                "Person not found by id: " + personId.getValue()
+                        )
+                );
     }
 
     private void validateTelephoneUniqueness(PersonTelephone telephone) {
         boolean existsByTelephone = personRepository
-            .findByTelephone(telephone)
-            .isPresent();
+                .findByTelephone(telephone)
+                .isPresent();
         if (existsByTelephone) {
             throw new BusinessException("Telephone already in use.");
         }

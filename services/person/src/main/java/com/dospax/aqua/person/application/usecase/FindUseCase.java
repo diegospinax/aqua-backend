@@ -9,7 +9,11 @@ import com.dospax.aqua.person.domain.valueobject.PersonId;
 public interface FindUseCase {
     Person findById(PersonId personId);
 
-    Page<Person> findAll(PageValueObject pageValueObject);
+    Person findActiveById(PersonId personId);
+
+    Page<Person> findAllActive(PageValueObject pageValueObject);
+
+    Page<Person> findAllInactive(PageValueObject pageValueObject);
 
     Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area);
 }

@@ -12,10 +12,16 @@ import java.util.UUID;
 
 public interface PersonPostgresRepository extends JpaRepository<PersonEntity, UUID> {
 
-    @Query("SELECT p FROM PersonEntity p")
-    Slice<PersonEntity> findAllSlice(Pageable pageable);
+    @Query("SELECT p FROM PersonEntity p WHERE p.isActive = true")
+    Slice<PersonEntity> findAllActiveSlice(Pageable pageable);
+
+    @Query("SELECT p FROM PersonEntity p WHERE p.isActive = false")
+    Slice<PersonEntity> findAllInactiveSlice(Pageable pageable);
 
     Optional<PersonEntity> findByTelephone(String telephone);
+
+    @Query("SELECT p FROM PersonEntity p WHERE p.id = :personId AND p.isActive = true")
+    Optional<PersonEntity> findActiveById(UUID personId);
 
     @Query("SELECT p FROM PersonEntity p where p.area = :area")
     Slice<PersonEntity> findByAreaSlice(Area area, Pageable pageable);

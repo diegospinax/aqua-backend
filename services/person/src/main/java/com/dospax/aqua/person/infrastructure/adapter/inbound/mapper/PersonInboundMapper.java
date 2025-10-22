@@ -14,17 +14,20 @@ import org.mapstruct.factory.Mappers;
         PersonLastname.class,
         PersonTelephone.class,
         PersonColor.class,
-        PersonArea.class
+        PersonArea.class,
+        PersonIsActive.class
 })
 public interface PersonInboundMapper {
     PersonInboundMapper mapper = Mappers.getMapper(PersonInboundMapper.class);
 
+//  Este mapper está mal, la propiedad id no debería mapearse en la creación.
     @Mapping(target = "id", expression = "java(request.id() != null ? new PersonId(request.id()) : null)")
     @Mapping(target = "name", expression = "java(new PersonName(request.name()))")
     @Mapping(target = "lastname", expression = "java(new PersonLastname(request.lastname()))")
     @Mapping(target = "telephone", expression = "java(new PersonTelephone(request.telephone()))")
     @Mapping(target = "color", expression = "java(new PersonColor(request.color()))")
     @Mapping(target = "area", expression = "java(new PersonArea(request.area()))")
+    @Mapping(target = "isActive", expression = "java(new PersonIsActive(true))")
     Person createRequestToDomain(PersonRequest request);
 
     @Mapping(target = "id", source = "person.id.value")
@@ -33,6 +36,7 @@ public interface PersonInboundMapper {
     @Mapping(target = "telephone", source = "person.telephone.value")
     @Mapping(target = "color", source = "person.color.value")
     @Mapping(target = "area", source = "person.area.value")
+    @Mapping(target = "isActive", source = "person.isActive.value")
     PersonResponse domainToResponse(Person person);
 
     @Mapping(target = "id", expression = "java(new PersonId(request.id()))")

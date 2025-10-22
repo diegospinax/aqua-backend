@@ -11,7 +11,8 @@ public interface UpdateHelper {
                 updated.lastname() != null ? updated.lastname() : existing.lastname(),
                 updated.telephone() != null ? updated.telephone() : existing.telephone(),
                 updated.color() != null ? updated.color() : existing.color(),
-                updated.area() != null ? updated.area() : existing.area()
+                updated.area() != null ? updated.area() : existing.area(),
+                updated.isActive() != null ? updated.isActive() : existing.isActive()
         );
     }
 }

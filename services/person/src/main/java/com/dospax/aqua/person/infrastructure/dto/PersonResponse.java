@@ -10,6 +10,7 @@ public record PersonResponse(
         String lastname,
         String telephone,
         String color,
-        Area area
+        Area area,
+        Boolean isActive
 ) {
 }

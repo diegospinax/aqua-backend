@@ -38,16 +38,31 @@ public class PersonRepositoryAdapter implements PersonRepository {
     }
 
     @Override
+    public Optional<Person> findActiveById(PersonId personId) {
+        return repository.findActiveById(personId.getValue())
+                .map(mapper::entityToDomain);
+    }
+
+    @Override
     public Optional<Person> findByTelephone(PersonTelephone telephone) {
         return repository.findByTelephone(telephone.getValue())
                 .map(mapper::entityToDomain);
     }
 
     @Override
-    public Page<Person> findAll(PageValueObject pageValueObject) {
+    public Page<Person> findAllActive(PageValueObject pageValueObject) {
         Pageable pageable = generatePageable(pageValueObject);
 
-        Slice<PersonEntity> slice = repository.findAllSlice(pageable);
+        Slice<PersonEntity> slice = repository.findAllActiveSlice(pageable);
+
+        return GeneratePage.fromSlice(slice, pageValueObject.page, mapper::entityToDomain);
+    }
+
+    @Override
+    public Page<Person> findAllInactive(PageValueObject pageValueObject) {
+        Pageable pageable = generatePageable(pageValueObject);
+
+        Slice<PersonEntity> slice = repository.findAllInactiveSlice(pageable);
 
         return GeneratePage.fromSlice(slice, pageValueObject.page, mapper::entityToDomain);
     }

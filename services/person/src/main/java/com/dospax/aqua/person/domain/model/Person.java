@@ -8,6 +8,7 @@ public record Person(
         PersonLastname lastname,
         PersonTelephone telephone,
         PersonColor color,
-        PersonArea area
+        PersonArea area,
+        PersonIsActive isActive
 ) {
 }

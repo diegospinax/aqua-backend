@@ -14,9 +14,13 @@ public interface PersonRepository {
 
     Optional<Person> findById(PersonId personId);
 
+    Optional<Person> findActiveById(PersonId personId);
+
     Optional<Person> findByTelephone(PersonTelephone telephone);
 
-    Page<Person> findAll(PageValueObject pageValueObject);
+    Page<Person> findAllActive(PageValueObject pageValueObject);
+
+    Page<Person> findAllInactive(PageValueObject pageValueObject);
 
     Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area);
 
