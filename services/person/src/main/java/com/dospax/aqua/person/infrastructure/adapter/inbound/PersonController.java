@@ -38,7 +38,17 @@ public class PersonController {
     @GetMapping
     public ResponseEntity<Page<PersonResponse>> getPersonsPaginated(@RequestParam(defaultValue = "1") int page,
                                                                        @RequestParam(defaultValue = "5") int size) {
-        Page<Person> domainPage = findUseCase.findAllActive(new PageValueObject(size, page));
+        Page<Person> domainPage = findUseCase.findAll(new PageValueObject(size, page));
+
+        Page<PersonResponse> responsePage = GeneratePage.fromPage(domainPage, mapper::domainToResponse);
+
+        return new ResponseEntity<>(responsePage, HttpStatus.OK);
+    }
+
+    @GetMapping("/inactive")
+    public ResponseEntity<Page<PersonResponse>> getInactivePersonsPaginated(@RequestParam(defaultValue = "1") int page,
+                                                                    @RequestParam(defaultValue = "5") int size) {
+        Page<Person> domainPage = findUseCase.findAllInactive(new PageValueObject(size, page));
 
         Page<PersonResponse> responsePage = GeneratePage.fromPage(domainPage, mapper::domainToResponse);
 
@@ -70,9 +80,15 @@ public class PersonController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/activate/{id}")
+    public ResponseEntity<Void> activatePerson(@PathVariable("id") String id) {
+        updateUseCase.activate(new PersonId(id));
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePerson(@PathVariable("id") String id) {
-        deleteUseCase.delete(new PersonId(id));
+    public ResponseEntity<Void> deactivatePerson(@PathVariable("id") String id) {
+        deleteUseCase.deactivate(new PersonId(id));
         return ResponseEntity.noContent().build();
     }
 }

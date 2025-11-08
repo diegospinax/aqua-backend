@@ -4,9 +4,12 @@ import com.dospax.aqua.person.domain.model.Person;
 import com.dospax.aqua.person.domain.valueobject.*;
 import com.dospax.aqua.person.infrastructure.dto.PersonRequest;
 import com.dospax.aqua.person.infrastructure.dto.PersonResponse;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.function.Function;
 
 @Mapper(componentModel = "spring", imports = {
         PersonId.class,
@@ -18,10 +21,10 @@ import org.mapstruct.factory.Mappers;
         PersonIsActive.class
 })
 public interface PersonInboundMapper {
+
     PersonInboundMapper mapper = Mappers.getMapper(PersonInboundMapper.class);
 
-//  Este mapper está mal, la propiedad id no debería mapearse en la creación.
-    @Mapping(target = "id", expression = "java(request.id() != null ? new PersonId(request.id()) : null)")
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "name", expression = "java(new PersonName(request.name()))")
     @Mapping(target = "lastname", expression = "java(new PersonLastname(request.lastname()))")
     @Mapping(target = "telephone", expression = "java(new PersonTelephone(request.telephone()))")
@@ -45,5 +48,6 @@ public interface PersonInboundMapper {
     @Mapping(target = "telephone", expression = "java(request.telephone() != null ? new PersonTelephone(request.telephone()) : null)")
     @Mapping(target = "color", expression = "java(request.color() != null ? new PersonColor(request.color()) : null)")
     @Mapping(target = "area", expression = "java(request.area() != null ? new PersonArea(request.area()) : null)")
+    @Mapping(target = "isActive", ignore = true)
     Person updateRequestToDomain(PersonRequest request);
 }

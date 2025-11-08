@@ -9,9 +9,7 @@ import com.dospax.aqua.person.domain.valueobject.PersonId;
 public interface FindUseCase {
     Person findById(PersonId personId);
 
-    Person findActiveById(PersonId personId);
-
-    Page<Person> findAllActive(PageValueObject pageValueObject);
+    Page<Person> findAll(PageValueObject pageValueObject);
 
     Page<Person> findAllInactive(PageValueObject pageValueObject);
 

@@ -16,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -38,19 +39,13 @@ public class PersonRepositoryAdapter implements PersonRepository {
     }
 
     @Override
-    public Optional<Person> findActiveById(PersonId personId) {
-        return repository.findActiveById(personId.getValue())
-                .map(mapper::entityToDomain);
-    }
-
-    @Override
     public Optional<Person> findByTelephone(PersonTelephone telephone) {
         return repository.findByTelephone(telephone.getValue())
                 .map(mapper::entityToDomain);
     }
 
     @Override
-    public Page<Person> findAllActive(PageValueObject pageValueObject) {
+    public Page<Person> findAll(PageValueObject pageValueObject) {
         Pageable pageable = generatePageable(pageValueObject);
 
         Slice<PersonEntity> slice = repository.findAllActiveSlice(pageable);
@@ -68,10 +63,10 @@ public class PersonRepositoryAdapter implements PersonRepository {
     }
 
     @Override
-    public Page<Person> findByArea(PageValueObject pageValueObject, PersonArea area) {
+    public Page<Person> findAllByArea(PageValueObject pageValueObject, PersonArea area) {
         Pageable pageable = generatePageable(pageValueObject);
 
-        Slice<PersonEntity> slice = repository.findByAreaSlice(area.getValue(), pageable);
+        Slice<PersonEntity> slice = repository.findActiveByAreaSlice(area.getValue(), pageable);
 
         return GeneratePage.fromSlice(slice, pageValueObject.page, mapper::entityToDomain);
     }
@@ -83,8 +78,20 @@ public class PersonRepositoryAdapter implements PersonRepository {
     }
 
     @Override
-    public void delete(PersonId personId) {
-        repository.deleteById(personId.getValue());
+    @Transactional
+    public void deactivate(PersonId personId) {
+        repository.deactivate(personId.getValue());
+    }
+
+    @Override
+    @Transactional
+    public void activate(PersonId personId) {
+        repository.activate(personId.getValue());
+    }
+
+    @Override
+    public boolean existsById(PersonId personId) {
+        return repository.existsById(personId.getValue());
     }
 
     private Pageable generatePageable(PageValueObject pageValueObject) {
